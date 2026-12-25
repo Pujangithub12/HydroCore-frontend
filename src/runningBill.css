@@ -1,0 +1,1788 @@
+/* ---- Running Bill (abstract of cost) ---- */
+.rb-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.rb-section {
+  padding: 0;
+  overflow: hidden;
+}
+.rb-section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #f8f9fb;
+  border-bottom: 1px solid var(--line);
+}
+.rb-section-head h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.rb-section-head p {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+}
+.rb-step {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* 1. details */
+.rb-head {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px 16px;
+  padding: 18px;
+}
+.rb-head label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.rb-head input,
+.rb-head select {
+  font-weight: 400;
+}
+.rb-head .rb-wide {
+  grid-column: span 2;
+}
+@media (max-width: 560px) {
+  .rb-head .rb-wide {
+    grid-column: auto;
+  }
+}
+
+/* 2. table */
+.rb-wrap {
+  overflow: auto;
+  max-height: calc(100vh - 260px);
+}
+.rb-table {
+  min-width: 1500px;
+  font-size: 0.85rem;
+}
+.rb-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-align: center;
+  white-space: normal;
+  border-right: 1px solid var(--line);
+}
+.rb-table thead tr:nth-child(2) th {
+  top: 36px;
+}
+.rb-table th.rb-g-boq {
+  background: #eaf1fb;
+}
+.rb-table th.rb-g-qty {
+  background: #e8f6ec;
+}
+.rb-table th.rb-g-amt {
+  background: #fff4dc;
+}
+.rb-table td {
+  padding: 4px 6px;
+  border-right: 1px solid var(--line);
+  vertical-align: middle;
+}
+.rb-table .rb-desc {
+  min-width: 300px;
+  text-align: left;
+}
+.rb-add td {
+  padding: 8px 10px;
+  background: #fbfcfe;
+  border-top: 2px solid var(--line);
+}
+.rb-in {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+.rb-in:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue-soft);
+  outline: none;
+}
+textarea.rb-in {
+  resize: vertical;
+  line-height: 1.35;
+}
+.rb-in.num {
+  text-align: right;
+  min-width: 84px;
+}
+.rb-unit {
+  width: 64px;
+}
+.rb-calc {
+  background: #f4f6f9;
+  color: var(--ink-2);
+}
+.rb-group td {
+  background: #e3ecf8;
+  font-weight: 650;
+  border-top: 2px solid #c9d8ee;
+}
+.rb-group .rb-in {
+  font-weight: 650;
+  background: #f5f9ff;
+}
+.rb-status {
+  min-width: 180px;
+}
+.rb-in.rb-bad {
+  border-color: var(--critical);
+  background: var(--critical-bg);
+}
+
+/* ---- the abstract of cost drawn as a spreadsheet grid ---- */
+.rb-table.xl-sheet {
+  --xl-grid: #dadcdf;
+  --xl-head: #f1f3f5;
+  --xl-head-line: #c4c8cd;
+  --xl-green: #217346;
+  --xl-green-soft: #d6efe0;
+  border-collapse: separate; /* keeps gridlines on sticky header cells */
+  border-spacing: 0;
+  font-size: 0.82rem;
+}
+.xl-sheet th,
+.xl-sheet td {
+  border: 0;
+  border-right: 1px solid var(--xl-grid);
+  border-bottom: 1px solid var(--xl-grid);
+}
+.xl-sheet th {
+  background: var(--xl-head);
+  border-color: var(--xl-head-line);
+  color: #3b4048;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 6px;
+  line-height: 1.25;
+}
+.xl-sheet thead tr:nth-child(2) th {
+  top: 22px;
+  height: 30px;
+}
+.xl-sheet thead tr:nth-child(3) th {
+  top: 52px;
+}
+.xl-sheet th.rb-g-boq,
+.xl-sheet th.rb-g-qty,
+.xl-sheet th.rb-g-amt {
+  box-shadow: inset 0 3px 0 var(--g);
+}
+.xl-sheet th.rb-g-boq { --g: #8db3e2; }
+.xl-sheet th.rb-g-qty { --g: #8fcf9f; }
+.xl-sheet th.rb-g-amt { --g: #f0c36d; }
+
+/* A B C … letters, like a sheet's column headings */
+.rb-letters th {
+  height: 22px;
+  padding: 0 4px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #6a7079;
+  background: #e9ecef;
+}
+.rb-letters th.on {
+  background: var(--xl-green-soft);
+  color: var(--xl-green);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--xl-green);
+}
+.rb-letters .rb-corner {
+  background: #e2e5e9;
+}
+
+.xl-sheet td {
+  padding: 0;
+  height: 28px;
+  background: #fff;
+  vertical-align: middle;
+}
+.xl-sheet td:focus-within {
+  box-shadow: inset 0 0 0 2px var(--xl-green);
+}
+.xl-sheet .rb-in {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 27px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.xl-sheet .rb-in:focus {
+  box-shadow: none;
+  background: transparent;
+}
+.xl-sheet textarea.rb-in {
+  resize: none;
+  field-sizing: content;
+  min-height: 27px;
+  max-height: 160px;
+}
+.xl-sheet .rb-in.rb-bad {
+  background: var(--critical-bg);
+  box-shadow: inset 0 0 0 1px var(--critical);
+}
+/* no spinner arrows: the up / down keys move between rows instead */
+.xl-sheet input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.xl-sheet input[type="number"]::-webkit-inner-spin-button,
+.xl-sheet input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.xl-sheet td.rb-calc {
+  padding: 4px 8px;
+  background: #f6f7f8;
+  color: #3b4048;
+}
+/* previous quantity carried from the bill before (read-only) */
+.xl-sheet td.rb-linked {
+  background: #eef6f0;
+  color: #185c37;
+  cursor: help;
+}
+.xl-sheet .rb-group td {
+  background: #e7eef8;
+  border-top: 0;
+}
+.xl-sheet .rb-group .rb-in {
+  font-weight: 650;
+}
+.xl-sheet .rb-add td {
+  padding: 8px 10px;
+  border-right: 0;
+  background: #fbfcfd;
+}
+
+/* row number column (sticky, like the grey row headings in a sheet) */
+.xl-sheet td.rb-actions {
+  padding: 0 4px 0 0;
+  background: var(--xl-head);
+  border-right-color: var(--xl-head-line);
+  box-shadow: none;
+}
+.xl-sheet td.rb-actions:focus-within {
+  box-shadow: none;
+}
+.rb-rownum {
+  display: inline-block;
+  min-width: 30px;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #6a7079;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.xl-sheet .rb-actions .icon-btn {
+  vertical-align: middle;
+}
+.xl-sheet tr:focus-within .rb-rownum {
+  color: var(--xl-green);
+  font-weight: 700;
+}
+.xl-sheet tr:focus-within td.rb-actions {
+  background: var(--xl-green-soft);
+  box-shadow: inset -2px 0 0 var(--xl-green);
+}
+.xl-sheet .rb-actions .icon-btn {
+  width: 24px;
+  height: 24px;
+}
+/* row tools show up on the row you point at; touch screens always see them */
+@media (hover: hover) {
+  .xl-sheet .rb-actions .icon-btn {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .xl-sheet tr:hover .rb-actions .icon-btn,
+  .xl-sheet tr:focus-within .rb-actions .icon-btn,
+  .xl-sheet .rb-actions .icon-btn:focus-visible {
+    opacity: 1;
+  }
+  .xl-sheet tr:hover .rb-actions .icon-btn:disabled {
+    opacity: 0.35;
+  }
+}
+.rb-title-wrap {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.rb-title {
+  width: 100%;
+  max-width: 560px;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--navy);
+  padding: 4px 10px;
+  margin-left: -10px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: transparent;
+}
+.rb-title:hover {
+  border-color: var(--blue);
+  background: #fff;
+}
+.rb-title:focus {
+  border: 1px solid var(--blue);
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--blue-soft);
+  outline: none;
+}
+.rb-actions {
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: 1px 0 0 var(--line);
+}
+.rb-table th.rb-act-h {
+  left: 0;
+  z-index: 3;
+}
+.rb-group .rb-actions {
+  background: #e3ecf8;
+}
+.rb-actions .icon-btn.on {
+  background: var(--blue-soft);
+  color: var(--navy);
+}
+
+/* 3. summary */
+.rb-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  padding: 18px 18px 6px;
+}
+.rb-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.rb-tile span {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.rb-tile strong {
+  font-size: 1.2rem;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.rb-tile:first-child {
+  background: var(--blue-soft);
+  border-color: transparent;
+  color: var(--navy);
+}
+.rb-summary-wrap {
+  max-height: none;
+  margin: 12px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.rb-summary th.num {
+  text-align: right;
+  white-space: normal;
+}
+.rb-summary td:first-child {
+  font-weight: 600;
+}
+.rb-sub td {
+  font-weight: 700;
+  background: #f8f9fb;
+  border-top: 2px solid var(--line);
+}
+.rb-grand td {
+  font-weight: 700;
+  font-size: 1rem;
+  background: var(--blue-soft);
+  color: var(--navy);
+}
+.rb-pct-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 10px;
+  font-weight: 400;
+}
+.rb-pct-in .rb-in {
+  min-width: 56px;
+  width: 64px;
+}
+.rb-danger {
+  padding: 0 18px 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+/* ---- Running bill charts ---- */
+.rb-view-tabs {
+  margin-bottom: 16px;
+}
+.bc {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.bc-card {
+  padding: 18px 20px 20px;
+  min-width: 0;
+}
+.bc-head h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.bc-head p {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+}
+.bc-empty {
+  margin: 16px 0 0;
+}
+.bc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.bc-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+.bc-toolbar select {
+  min-width: 180px;
+  font-weight: 500;
+}
+
+/* vertical bars, one per RA bill */
+.bc-vplot {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  height: 240px;
+  margin-top: 22px;
+}
+.bc-yaxis {
+  position: relative;
+}
+.bc-yaxis span {
+  position: absolute;
+  right: 10px;
+  transform: translateY(50%);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.bc-area {
+  position: relative;
+}
+.bc-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #eceff3;
+}
+.bc-grid.base {
+  border-top-color: #c9d0da;
+}
+.bc-cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-around;
+  gap: 2px;
+}
+.bc-col {
+  flex: 1 1 0;
+  max-width: 120px;
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font: inherit;
+  border-radius: 6px 6px 0 0;
+}
+.bc-col:hover {
+  background: rgba(37, 125, 224, 0.06);
+}
+.bc-col:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.bc-bar {
+  position: relative;
+  width: min(56px, 64%);
+  background: #9cc3ef;
+  border-radius: 4px 4px 0 0;
+  transition: background 0.15s;
+}
+.bc-col.on .bc-bar {
+  background: #257de0;
+}
+.bc-val {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.bc-col.on .bc-val {
+  color: var(--ink);
+}
+.bc-xaxis {
+  display: flex;
+  justify-content: space-around;
+  gap: 2px;
+  margin-left: 56px;
+  padding-top: 8px;
+}
+.bc-xaxis span {
+  flex: 1 1 0;
+  max-width: 120px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bc-xaxis span.on {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* pie + progress, side by side */
+.bc-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 18px;
+}
+@media (max-width: 520px) {
+  .bc-grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+.bc-pie-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+  margin-top: 16px;
+}
+.bc-pie {
+  width: 210px;
+  height: 210px;
+  flex: none;
+  overflow: visible;
+}
+.bc-pie path {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.bc-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.84rem;
+}
+.bc-legend li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.bc-legend li.on {
+  background: #f1f4f8;
+}
+.bc-legend .bc-legend-total {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.bc-legend-total strong {
+  color: var(--ink);
+}
+.bc-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+  flex: none;
+}
+.bc-legend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bc-legend-pct {
+  font-weight: 650;
+  text-align: right;
+}
+.bc-legend-amt {
+  color: var(--ink-2);
+  text-align: right;
+  min-width: 58px;
+}
+
+.bc-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+.bc-meter {
+  display: grid;
+  grid-template-columns: minmax(120px, 34%) 1fr 88px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+}
+.bc-meter.on {
+  background: #f1f4f8;
+}
+.bc-meter-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bc-meter-track {
+  height: 12px;
+  background: #edf0f4;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bc-meter-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+.bc-meter-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.bc-meter-val small {
+  font-weight: 400;
+  color: var(--ink-2);
+  font-size: 0.74rem;
+}
+.bc-meter-val.over {
+  color: var(--critical);
+}
+.bc-ell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rb-view-tabs .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* type from the left in every cell of the abstract of cost, numbers included */
+.xl-sheet .rb-in,
+.xl-sheet .rb-in.num,
+.xl-sheet td.num {
+  text-align: left;
+}
+
+/* ---- sheet tabs: one coloured tab per IPC, + to add ---- */
+.rb-sheets {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: -4px 0 18px;
+  border-bottom: 2px solid var(--line-2);
+}
+.rb-sheet-list {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.rb-sheet {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  margin-bottom: -2px;
+  border: 1px solid #b9d3f3;
+  border-bottom: 2px solid var(--line-2);
+  border-radius: 9px 9px 0 0;
+  background: #e6f0fd;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rb-sheet:hover {
+  background: var(--blue-soft);
+  color: var(--navy);
+}
+.rb-sheet.on,
+.rb-sheet.on:hover {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+  border-bottom-color: var(--blue);
+}
+.rb-sheet:focus-visible,
+.rb-sheet button:focus-visible,
+.rb-sheet-add:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.rb-sheet-new {
+  padding: 0 6px 0 0;
+  gap: 0;
+}
+.rb-sheet-new button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.rb-sheet-new > button:first-child {
+  padding: 9px 8px 9px 16px;
+}
+.rb-sheet-new em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.74rem;
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-left: 4px;
+}
+.rb-sheet-x {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.rb-sheet-x:hover {
+  background: var(--critical-bg);
+  color: var(--critical);
+}
+.rb-sheet-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 0 4px 4px;
+  border: 1px dashed var(--line-2);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--blue);
+  cursor: pointer;
+}
+.rb-sheet-add:hover {
+  background: var(--blue-soft);
+  border-style: solid;
+  border-color: var(--blue);
+}
+.rb-sheet-charts {
+  margin-left: auto;
+}
+/* the base line is drawn as an inset shadow, so tabs can cover it without overflowing (no stray scrollbar) */
+.rb-sheets {
+  border-bottom: 0;
+  box-shadow: inset 0 -2px 0 var(--line-2);
+}
+.rb-sheet-list {
+  overflow-y: hidden;
+  padding-top: 3px;
+  box-shadow: inset 0 -2px 0 var(--line-2);
+}
+.rb-sheet {
+  margin-bottom: 0;
+}
+
+/* location + capacity chips, to the right of the bill name */
+.rb-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.rb-title-row .rb-title {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+  margin-left: -10px;
+}
+.rb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rb-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.rb-meta-chip svg {
+  color: var(--blue);
+  flex: none;
+}
+.rb-meta-label {
+  color: var(--ink-2);
+}
+.rb-meta-chip strong {
+  font-weight: 650;
+}
+.rb-meta-missing {
+  font-style: italic;
+  color: var(--ink-2);
+}
+/* in the Charts and empty views the chips stand on their own line */
+.rb-sheets + input + .rb-meta,
+.rb-sheets ~ .rb-meta {
+  margin-bottom: 16px;
+}
+
+/* ---- parts of one RA bill: BOQ, Invoice, Measurements, Summary ---- */
+.rb-parts {
+  margin: 0 0 16px;
+}
+.rb-parts .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rb-pad {
+  padding: 18px;
+}
+.rb-pad-x {
+  padding: 0 18px 18px;
+}
+.rb-danger-end {
+  padding: 0;
+}
+
+/* BOQ: sub-total under each section, total at the end */
+.xl-sheet .rb-subtotal td {
+  padding: 4px 8px;
+  background: #f3f6fa;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom-color: var(--xl-head-line);
+}
+.xl-sheet .rb-subtotal td.rb-actions {
+  background: var(--xl-head);
+}
+.xl-sheet .rb-subtotal .rb-subtotal-label {
+  text-align: right;
+  color: var(--ink-2);
+}
+.xl-sheet .rb-total td {
+  background: var(--blue-soft);
+  color: var(--navy);
+  border-top: 2px solid var(--xl-head-line);
+}
+
+/* Measurements */
+.rb-table.rb-measure {
+  min-width: 960px;
+}
+.xl-sheet td.rb-m-text {
+  padding: 4px 8px;
+  white-space: pre-line;
+}
+.rb-measure .rb-m-group td {
+  font-weight: 650;
+}
+.rb-measure td[data-col="4"],
+.rb-measure td[data-col="5"],
+.rb-measure td[data-col="6"] {
+  min-width: 100px;
+}
+.rb-measure td[data-col="7"] {
+  min-width: 140px;
+}
+.rb-measure td[data-col="8"] {
+  min-width: 200px;
+}
+
+/* Summary and Invoice: rows I to X */
+.rb-ipc td,
+.rb-ipc th {
+  vertical-align: middle;
+}
+.rb-ipc .rb-ipc-no {
+  width: 64px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rb-summary.rb-ipc td:first-child {
+  font-weight: 600;
+}
+.rb-ipc .rb-ipc-label {
+  min-width: 280px;
+}
+.rb-ipc td.num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rb-ipc .rb-in.num {
+  width: 150px;
+  margin-left: auto;
+}
+.rb-net td {
+  font-size: 1.05rem;
+}
+.rb-words {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.rb-words strong {
+  color: var(--ink);
+}
+
+/* Invoice */
+.rb-doc-bar {
+  justify-content: space-between;
+}
+.rb-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 28px 28px;
+  color: var(--ink);
+}
+.rb-doc-head {
+  text-align: center;
+}
+.rb-doc-head h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+.rb-doc-head p {
+  margin: 2px 0;
+  color: var(--ink-2);
+}
+/* project, then "IPC: 03" underlined, then "Contract No: …", all bold */
+.rb-doc-head .rb-doc-ipcno {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  font-size: 1.05rem;
+}
+.rb-doc-head .rb-doc-contract {
+  font-weight: 700;
+  color: var(--ink);
+}
+.rb-doc-head .rb-doc-kind {
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.9rem;
+}
+.rb-doc-parties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 6px 32px;
+}
+.rb-doc-parties dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rb-doc-parties dl div {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 8px;
+}
+.rb-doc-parties dt {
+  color: var(--ink-2);
+}
+.rb-doc-parties dd {
+  margin: 0;
+  font-weight: 600;
+}
+.rb-doc-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.rb-signs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 24px;
+  margin-top: 36px;
+}
+.rb-signs div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.rb-signs span:last-child {
+  color: var(--ink-2);
+}
+.rb-sign-line {
+  align-self: stretch;
+  border-top: 1px solid var(--ink-2);
+  margin-bottom: 4px;
+}
+@media (max-width: 760px) {
+  .rb-signs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media print {
+  /* A4 portrait: everything has to fit in about 186 mm */
+  .rb-doc {
+    gap: 14px;
+    font-size: 11px;
+  }
+  .rb-doc-head h3 {
+    font-size: 16px;
+  }
+  .rb-doc-head .rb-doc-kind {
+    font-size: 11px;
+  }
+  .rb-doc-parties {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 20px;
+  }
+  .rb-doc-parties dl div {
+    grid-template-columns: 118px 1fr;
+  }
+  .rb-doc-table {
+    overflow: visible;
+  }
+  .rb-doc table {
+    font-size: 9.5px;
+    width: 100%;
+  }
+  .rb-doc th,
+  .rb-doc td {
+    padding: 4px 5px;
+  }
+  .rb-doc th {
+    font-size: 8.5px;
+  }
+  .rb-doc .rb-ipc .rb-ipc-no {
+    width: 30px;
+  }
+  .rb-doc .rb-ipc .rb-ipc-label {
+    min-width: 0;
+  }
+  .rb-doc .rb-net td {
+    font-size: 10.5px;
+  }
+  .rb-doc tr {
+    break-inside: avoid;
+  }
+  .rb-doc .rb-ipc td,
+  .rb-doc .rb-ipc .rb-grand td,
+  .rb-doc .rb-ipc .rb-net td {
+    font-size: 9.5px;
+  }
+  .rb-doc .rb-ipc th {
+    white-space: normal;
+  }
+  .rb-doc .rb-ipc th:last-child,
+  .rb-doc .rb-ipc td:last-child {
+    width: 44px;
+  }
+  .rb-doc .rb-ipc .rb-ipc-label {
+    width: 150px;
+  }
+  .rb-signs,
+  .rb-doc .rb-signs {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 40px;
+    font-size: 10px;
+  }
+}
+.rb-ipc .rb-pct-in {
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.rb-ipc .rb-pct-in .rb-in.num {
+  width: 64px;
+  min-width: 56px;
+  margin-left: 0;
+  padding: 3px 6px;
+}
+.rb-measure td[data-col="1"],
+.rb-measure .rb-m-group td:first-child {
+  white-space: nowrap;
+}
+
+.rb-ipc th.rb-ipc-group {
+  text-align: center;
+}
+
+/* ---- printed invoice: plain black grid, like the Excel sheet ---- */
+@media print {
+  .rb-doc,
+  .rb-doc * {
+    color: #000 !important;
+  }
+  .rb-doc-head h3 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .rb-doc-head p {
+    margin: 1px 0;
+  }
+  .rb-doc-head .rb-doc-ipcno {
+    font-size: 13px;
+  }
+  .rb-doc-head .rb-doc-kind {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+  }
+  /* "Employer: …" on the left, "Date of Agreement: …" on the right */
+  .rb-doc-parties {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .rb-doc-parties dl {
+    gap: 1px;
+  }
+  .rb-doc-parties dl:last-child:not(:first-child) {
+    text-align: right;
+  }
+  .rb-doc-parties dl div {
+    display: block;
+  }
+  .rb-doc-parties dt,
+  .rb-doc-parties dd {
+    display: inline;
+    font-weight: 400;
+  }
+  .rb-doc-parties dt::after {
+    content: ": ";
+  }
+  /* "IPC: 03" and "Month: Magh 2080" on the right, in bold */
+  .rb-doc-parties .rb-doc-ipc dt,
+  .rb-doc-parties .rb-doc-ipc dd {
+    font-weight: 700;
+  }
+  .rb-doc-table {
+    border: 0;
+    border-radius: 0;
+  }
+  .rb-doc .rb-ipc {
+    border-collapse: collapse;
+    border: 1px solid #000;
+  }
+  .rb-doc .rb-ipc th,
+  .rb-doc .rb-ipc td,
+  .rb-doc .rb-ipc tr td,
+  .rb-doc .rb-ipc .rb-sub td,
+  .rb-doc .rb-ipc .rb-grand td,
+  .rb-doc .rb-ipc .rb-net td {
+    border: 1px solid #000;
+    background: #fff !important;
+    box-shadow: none;
+  }
+  .rb-doc .rb-ipc th {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .rb-doc .rb-ipc th.rb-ipc-group {
+    font-size: 11px;
+  }
+  .rb-doc .rb-ipc th.rb-ipc-vert {
+    width: 26px;
+    padding: 4px 2px;
+  }
+  .rb-doc .rb-ipc th.rb-ipc-vert span {
+    display: inline-block;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .rb-doc .rb-ipc .rb-ipc-no {
+    text-align: center;
+    font-weight: 700;
+  }
+  .rb-doc .rb-ipc td {
+    padding: 3px 5px;
+    font-weight: 400;
+  }
+  .rb-doc .rb-ipc .rb-sub td,
+  .rb-doc .rb-ipc .rb-grand td {
+    font-weight: 700;
+  }
+  .rb-doc .rb-ipc td.muted {
+    text-align: center;
+  }
+  .rb-sign-line {
+    border-top-color: #000;
+  }
+}
+
+/* Measurements: main points, sub points and the total under each main point */
+.rb-measure td[data-col="1"] {
+  width: 76px;
+}
+.rb-measure td[data-col="4"],
+.rb-measure td[data-col="5"],
+.rb-measure td[data-col="6"],
+.rb-measure td[data-col="7"] {
+  min-width: 92px;
+}
+.rb-measure td[data-col="8"] {
+  min-width: 120px;
+}
+.rb-measure td[data-col="9"] {
+  min-width: 180px;
+}
+.xl-sheet .rb-m-main td:not(.rb-actions) {
+  background: #eef3fa;
+}
+.xl-sheet .rb-m-main .rb-in {
+  font-weight: 650;
+}
+.xl-sheet .rb-m-sub td[data-col="1"] .rb-in {
+  padding-left: 18px;
+}
+.xl-sheet td.rb-m-total {
+  font-weight: 700;
+  color: var(--navy);
+  background: #e2ebf7;
+}
+.xl-sheet .rb-m-foot td {
+  padding: 3px 8px;
+}
+.rb-m-foot-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rb-m-foot-in .btn {
+  font-weight: 500;
+}
+
+/* contractor: pick from the list, or + to add a new one */
+.rb-pick {
+  display: flex;
+  gap: 6px;
+}
+.rb-pick select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rb-pick .rb-pick-add {
+  flex: none;
+  padding: 0 10px;
+  color: var(--blue);
+}
+
+/* Abstract of cost: "Up to Previous Bill" column group */
+.rb-table th.rb-g-prev {
+  background: #f1edfb;
+}
+.xl-sheet th.rb-g-prev {
+  box-shadow: inset 0 3px 0 var(--g);
+  --g: #b9a6e8;
+}
+.xl-sheet tr:not(.rb-letters) th {
+  white-space: normal;
+}
+
+/* Print button on the right of the Abstract of cost heading */
+.rb-section-head .rb-head-btn {
+  margin-left: auto;
+  flex: none;
+}
+
+/* printed abstract of cost (A4 landscape) */
+@media print {
+  /* 14 columns on A4 portrait: small type, tight cells */
+  .rb-doc-boq .rb-boqp td,
+  .rb-doc-boq .rb-boqp .rb-sub td {
+    font-size: 6.5px;
+    padding: 2px 2px;
+  }
+  .rb-doc-boq .rb-boqp th {
+    font-size: 6.5px;
+    padding: 2px;
+  }
+  .rb-doc-boq .rb-boqp th.rb-ipc-vert {
+    width: 16px;
+  }
+  .rb-doc-boq .rb-boqp .rb-boqp-desc {
+    width: 24%;
+    white-space: pre-line;
+  }
+  .rb-doc-boq .rb-boqp .rb-boqp-group td {
+    font-weight: 700;
+  }
+  .rb-doc-boq .rb-boqp .rb-boqp-label {
+    text-align: right;
+  }
+  .rb-doc-boq .rb-ipc .rb-ipc-no {
+    width: auto;
+    white-space: nowrap;
+  }
+}
+
+/* ---- Export PDF: the whole IPC, one part per page ---- */
+@media print {
+  .rb-doc-charts,
+  .rb-doc-charts * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rb-doc-charts .bc-toolbar {
+    display: none;
+  }
+  .rb-doc-charts .bc-card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #bbb;
+  }
+  /* one portrait page: amounts across the top, pie and progress side by side below */
+  .rb-doc-charts .bc {
+    gap: 12px;
+  }
+  .rb-doc-charts .bc-grid2 {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .rb-doc-charts .bc-card {
+    padding: 12px 14px;
+  }
+  .rb-doc-charts .bc-vplot {
+    height: 220px;
+    grid-template-columns: 48px 1fr;
+  }
+  .rb-doc-charts .bc-pie {
+    width: 170px;
+    height: 170px;
+  }
+  .rb-doc-charts .bc-pie-wrap {
+    justify-content: center;
+    gap: 14px;
+  }
+  .rb-doc-charts .bc-xaxis span {
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .rb-doc-measure .rb-measp .rb-boqp-desc {
+    width: 40%;
+    white-space: pre-line;
+  }
+  .rb-doc-measure .rb-measp .rb-boqp-label {
+    text-align: right;
+  }
+  .rb-doc-measure .rb-ipc .rb-ipc-no {
+    width: auto;
+    white-space: nowrap;
+  }
+}
+/* stacked bar: one segment per section or material, with a white gap between them */
+.bc-bar.bc-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  background: none;
+}
+.bc-seg {
+  flex: 0 1 0;
+  min-height: 2px;
+  cursor: default;
+}
+.bc-stack .bc-seg:last-child {
+  border-radius: 4px 4px 0 0;
+}
+.bc-keys {
+  list-style: none;
+  margin: 14px 0 0 56px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.bc-keys li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Complete Certification: every IPC side by side ---- */
+.rb-table.rb-cert {
+  min-width: 0;
+  width: max-content;
+}
+.rb-cert thead tr:first-child th {
+  height: 30px;
+}
+.rb-cert thead tr:nth-child(2) th {
+  top: 30px;
+  height: 46px;
+  min-width: 96px;
+  font-weight: 500;
+}
+.rb-cert td {
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.rb-cert td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* item no. and description stay in view while scrolling across the IPCs */
+.rb-cert .rb-cert-sticky {
+  position: sticky;
+  z-index: 1;
+  background: #fff;
+}
+.rb-cert th.rb-cert-sticky {
+  z-index: 3;
+  background: var(--xl-head);
+}
+.rb-cert .rb-cert-no {
+  left: 0;
+  width: 72px;
+  min-width: 72px;
+  font-weight: 600;
+}
+.rb-cert .rb-cert-desc {
+  left: 72px;
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+  white-space: normal;
+  line-height: 1.3;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  box-shadow: inset -2px 0 0 var(--xl-head-line);
+}
+.rb-cert .rb-group .rb-cert-sticky,
+.rb-cert .rb-group td {
+  background: #e7eef8;
+  font-weight: 650;
+}
+.rb-cert .rb-subtotal td {
+  background: #f6f7f8;
+  font-weight: 650;
+}
+.rb-cert .rb-subtotal .rb-cert-sticky {
+  left: 0;
+  text-align: right;
+  background: #f6f7f8;
+  box-shadow: inset -2px 0 0 var(--xl-head-line);
+}
+.rb-cert .rb-total td {
+  background: #eef2f7;
+}
+.rb-cert td.rb-cert-edit {
+  padding: 0;
+  min-width: 96px;
+}
+.rb-cert .rb-cert-edit .rb-in.num {
+  min-width: 96px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+.rb-cert .rb-cert-edit .rb-in.num::placeholder {
+  color: #9aa1ab;
+}
+
+/* printed: one IPC per A4 portrait page, 20 columns */
+@media print {
+  .rb-doc-cert .rb-certp td,
+  .rb-doc-cert .rb-certp .rb-sub td {
+    font-size: 5.6px;
+    padding: 1.5px 1.5px;
+    white-space: nowrap;
+  }
+  .rb-doc-cert .rb-certp th {
+    font-size: 5.6px;
+    padding: 1.5px;
+    white-space: normal;
+  }
+  .rb-doc-cert .rb-certp .rb-boqp-desc {
+    width: 17%;
+    white-space: pre-line;
+  }
+  .rb-doc-cert .rb-certp .rb-boqp-group td {
+    font-weight: 700;
+    white-space: normal;
+  }
+  .rb-doc-cert .rb-certp .rb-boqp-label {
+    text-align: right;
+  }
+  .rb-doc-cert .rb-ipc .rb-ipc-no {
+    width: auto;
+  }
+  .rb-doc-cert .rb-certp th:last-child,
+  .rb-doc-cert .rb-certp td:last-child {
+    width: auto;
+    white-space: normal;
+  }
+}
+
+/* ---- Import Excel: preview before importing ---- */
+.modal.modal-wide:has(.rb-import) {
+  max-width: min(1400px, calc(100vw - 32px));
+}
+.rb-import {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rb-import .rb-import-tiles {
+  padding: 0;
+}
+.rb-import-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  font-size: 0.88rem;
+}
+.rb-import-details div {
+  display: flex;
+  gap: 6px;
+}
+.rb-import-details dt {
+  color: var(--ink-2);
+}
+.rb-import-details dt::after {
+  content: ":";
+}
+.rb-import-details dd {
+  margin: 0;
+  font-weight: 600;
+}
+.rb-import-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: #f4f6f9;
+  color: var(--ink-2);
+  font-size: 0.88rem;
+}
+.rb-import-note.warn {
+  background: #fff4dc;
+  color: #7a4b00;
+}
+.rb-import-table {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+  max-height: 52vh;
+}
+.rb-import-table .rb-doc {
+  padding: 18px 20px;
+  gap: 14px;
+}
+.rb-import-table .rb-doc-table {
+  overflow: visible;
+}
+.rb-import-table .rb-boqp {
+  font-size: 0.8rem;
+}
+.rb-import-table .rb-boqp td.num {
+  white-space: nowrap;
+}
+.rb-import-table .rb-boqp .rb-boqp-desc {
+  min-width: 260px;
+  white-space: pre-line;
+}
+.rb-import-table .rb-boqp .rb-boqp-group td {
+  font-weight: 650;
+  background: #f1f5fb;
+}
+.rb-import-table .rb-boqp .rb-boqp-label {
+  text-align: right;
+}
+.rb-import-table .rb-boqp .rb-sub td {
+  font-weight: 650;
+  background: #f8f9fb;
+}
+.rb-import-table .rb-ipc-vert span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.rb-import-actions {
+  position: sticky;
+  bottom: -20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 -20px -20px;
+  padding: 12px 20px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+
+/* ---- Complete Certification: Excel-style bottom bar (IPC tabs | half-width scrollbar) ---- */
+/* the table's own sideways scrollbar is hidden; the bar below moves it */
+.rb-cert-wrap::-webkit-scrollbar {
+  width: 12px;
+  height: 0;
+}
+.rb-cert-wrap::-webkit-scrollbar-track {
+  background: #fff;
+}
+.rb-cert-wrap::-webkit-scrollbar-thumb {
+  background: #c4c8cd;
+  border: 3px solid #fff;
+  border-radius: 6px;
+}
+.rb-cert-wrap::-webkit-scrollbar-thumb:hover {
+  background: #a3a9b1;
+}
+.rb-cert-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  padding: 0 12px 0 0;
+  border-top: 1px solid var(--xl-head-line, #c4c8cd);
+  background: #f3f3f3;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.rb-cert-ipcs {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-self: stretch;
+  padding-left: 8px;
+}
+.rb-cert-ipcs::-webkit-scrollbar {
+  display: none;
+}
+.rb-cert-ipcs button {
+  flex: none;
+  padding: 6px 16px;
+  border: 0;
+  border-right: 1px solid #d4d4d4;
+  background: transparent;
+  color: #3b4048;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.rb-cert-ipcs button:hover {
+  background: #e6e6e6;
+}
+.rb-cert-ipcs button.on {
+  background: #fff;
+  color: #217346;
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 #217346;
+}
+.rb-cert-scroll {
+  overflow-x: scroll;
+  overflow-y: hidden;
+}

@@ -1,0 +1,131 @@
+/* the From / To dates and the search above the Construction Activities tables (and the Material Inventory) */
+.hw-filter {
+  /* no box of its own: the filters sit straight on the card */
+  margin: 0;
+  padding: 14px 16px 12px;
+}
+.hw-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.hw-filter-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.hw-filter-date input,
+.hw-search input {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--ink);
+  background: #fff;
+}
+.hw-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 300px;
+  max-width: 460px;
+}
+.hw-search > svg {
+  position: absolute;
+  left: 9px;
+  color: #6a7079;
+  pointer-events: none;
+}
+.hw-search input {
+  width: 100%;
+  padding-left: 30px;
+}
+.hw-suggest {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(15, 30, 60, 0.16);
+}
+.hw-suggest li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.hw-suggest li.on {
+  background: #eaf2fd;
+}
+.hw-suggest li > span:nth-last-child(2),
+.hw-suggest li > span:only-child {
+  flex: 1;
+}
+.hw-suggest li small {
+  color: #6a7079;
+}
+.hw-suggest mark {
+  background: #fde68a;
+  color: inherit;
+  border-radius: 2px;
+}
+.hw-suggest-no {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.hw-suggest .hw-suggest-none {
+  color: #6a7079;
+  cursor: default;
+}
+.hw-found {
+  font-size: 0.85rem;
+}
+.hw-filter-note {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+.hw-filter-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.hw-filter-months {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rb-table th.hw-period-h,
+.rb-table.xl-sheet td.hw-period,
+.rb-table.xl-sheet td.rb-calc.hw-period {
+  background: #fff8e6;
+  font-weight: 600;
+}
+.hw-table td.hw-noday {
+  text-align: center;
+}
+/* the search list may reach below a short (filtered) table */
+.rb-section:has(.hw-suggest) {
+  overflow: visible;
+}

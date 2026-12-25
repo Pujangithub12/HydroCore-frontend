@@ -1,0 +1,240 @@
+/* Inventory page: built on the Running Bill sheet styles (runningBill.css). */
+.inv-tiles {
+  padding-bottom: 14px;
+}
+.inv-tile-low {
+  border-color: #f3d19c;
+  background: #fff8ec;
+}
+.inv-tile-out {
+  border-color: #f5b5b5;
+  background: #fdecec;
+}
+.rb-table.inv-table {
+  min-width: 0;
+  width: 100%;
+}
+.inv-table th {
+  white-space: normal;
+  min-width: 84px;
+  padding: 6px 6px;
+}
+.inv-table th.rb-act-h {
+  min-width: 52px;
+}
+.inv-table .inv-material {
+  min-width: 240px;
+}
+.inv-table td[data-col] .rb-in.num {
+  min-width: 84px;
+}
+.inv-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding: 4px 8px;
+}
+.inv-table select.inv-unit {
+  min-width: 84px;
+  cursor: pointer;
+}
+.inv-table .inv-status {
+  text-align: center;
+  white-space: nowrap;
+}
+.inv-table .rb-in.num::placeholder {
+  color: var(--ink-2);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+/* print */
+.inv-doc .rb-doc-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.inv-print {
+  width: 100%;
+  border-collapse: collapse;
+}
+.inv-print th,
+.inv-print td {
+  border: 1px solid #9aa4b2;
+  padding: 5px 6px;
+}
+.inv-print th {
+  background: #1f3a5f;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+.inv-print td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.inv-print .inv-c {
+  text-align: center;
+}
+.inv-print .inv-st-good {
+  background: #def7ec;
+  color: #03543f;
+  font-weight: 700;
+}
+.inv-print .inv-st-warning {
+  background: #fdf6b2;
+  color: #92400e;
+  font-weight: 700;
+}
+.inv-print .inv-st-critical {
+  background: #fde8e8;
+  color: #9b1c1c;
+  font-weight: 700;
+}
+.rb-signs.inv-signs {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media print {
+  .inv-print {
+    font-size: 9.5px;
+  }
+  .inv-print th,
+  .inv-print td {
+    padding: 3px 4px;
+  }
+  .inv-print th {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .inv-print td[class*="inv-st-"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Material picker: a searchable dropdown in the Material Description cell */
+.mp {
+  position: relative;
+}
+.xl-sheet .mp .mp-input {
+  padding-right: 26px;
+  cursor: pointer;
+}
+.mp-open .mp-input {
+  cursor: text;
+}
+.mp-icon {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-2);
+  pointer-events: none;
+  display: flex;
+}
+.mp-list {
+  position: fixed;
+  z-index: 60;
+  margin: 2px 0 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(16, 32, 64, 0.18);
+  font-size: 0.85rem;
+}
+.mp-list.mp-up {
+  transform: translateY(calc(-100% - 4px));
+}
+.mp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mp-item small {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.mp-item.on {
+  background: var(--blue-soft);
+  color: var(--navy);
+}
+.mp-item.current span {
+  font-weight: 700;
+}
+.mp-item.taken {
+  color: #9aa3ae;
+  cursor: not-allowed;
+}
+.mp-item.taken small {
+  font-style: italic;
+  color: #9aa3ae;
+}
+.mp-create {
+  justify-content: flex-start;
+  margin-top: 2px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 6px 6px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.mp-empty {
+  padding: 8px 10px;
+  color: var(--ink-2);
+}
+.mp-item .mp-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  flex: none;
+}
+.mp-item .mp-remove:hover {
+  background: #fde8e8;
+  color: #9b1c1c;
+}
+.mp-item small {
+  margin-left: auto;
+}
+.inv-table .inv-date {
+  width: 104px;
+  white-space: nowrap;
+  text-align: center;
+}
+.inv-date-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.inv-date-pick input {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: #fff;
+}
